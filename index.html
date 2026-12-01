@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Clean Sri Lanka හරිත මාවත — Mobile UI Prototype</title>
+
+  <!-- Google Fonts: Orbitron (Digital Headings), Inter, Noto Sans Sinhala & Tamil -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Orbitron:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cleanBlue: '#34a6cc',
+            harithaGreen: '#8abd3f',
+            softGray: '#F9F9F9',
+            darkBg: '#121212'
+          }
+        }
+      }
+    };
+  </script>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-[#F9F9F9] dark:bg-[#121212] text-gray-800 dark:text-gray-100 min-h-screen flex flex-col items-center justify-start sm:justify-center sm:py-6 transition-colors duration-300">
+
+  <!-- Quick Screen Switcher Bar -->
+  <div class="w-full max-w-[430px] px-3 pt-2.5 pb-2 sm:pt-0 sm:pb-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+    <button id="demo-pill-1" onclick="navigateTo('language')" data-nav-target="language" class="demo-pill px-3 py-1.5 rounded-full text-xs font-semibold bg-[#34a6cc] text-white shadow-sm whitespace-nowrap">1. භාෂාව</button>
+    <button id="demo-pill-2" onclick="navigateTo('profile')" data-nav-target="profile" class="demo-pill px-3 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap">2. ලියාපදිංචිය</button>
+    <button id="demo-pill-3" onclick="navigateTo('map')" data-nav-target="map" class="demo-pill px-3 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap">3. සිතියම</button>
+    <button id="demo-pill-4" onclick="navigateTo('maintain')" data-nav-target="maintain" class="demo-pill px-3 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap">4. නඩත්තුව</button>
+    <button id="demo-pill-5" onclick="navigateTo('reviews')" data-nav-target="reviews" class="demo-pill px-3 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap">5. සමාලෝචන</button>
+    <button id="demo-pill-6" onclick="navigateTo('timelapse')" data-nav-target="timelapse" class="demo-pill px-3 py-1.5 rounded-full text-xs font-medium bg-white text-gray-600 border border-gray-200 whitespace-nowrap">6. වීඩියෝව</button>
+  </div>
+
+  <!-- Mobile App Shell Container -->
+  <div class="relative w-full max-w-[420px] min-h-[calc(100vh-48px)] sm:min-h-[800px] sm:max-h-[860px] bg-[#F9F9F9] dark:bg-[#121212] sm:rounded-[38px] sm:shadow-[0_24px_70px_rgba(0,0,0,0.14)] sm:border-[7px] sm:border-white dark:sm:border-zinc-800 flex flex-col overflow-hidden">
+
+    <!-- Floating Toast Notification -->
+    <div id="app-toast" style="opacity:0; pointer-events:none;" class="fixed top-20 left-1/2 -translate-x-1/2 z-50">
+      <span id="app-toast-icon" class="text-lg">🌿</span>
+      <p id="app-toast-text" class="text-xs font-semibold leading-snug"></p>
+    </div>
+
+    <!-- Persistent Brand App Header -->
+    <header class="sticky top-0 z-30 bg-[#FFFFFF] dark:bg-zinc-900 border-b border-gray-100 dark:border-zinc-800 px-4 py-3 flex items-center justify-between shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+      <div onclick="navigateTo('language')" class="flex items-center gap-2.5 cursor-pointer min-w-0">
+        <!-- Brand Emblem Icon -->
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#34a6cc]/15 to-[#8abd3f]/20 border border-[#8abd3f]/30 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C7.5 3 4 6.8 4 11.5C4 15.4 6.7 18.7 10.5 19.6V22H13.5V19.6C17.3 18.7 20 15.4 20 11.5C20 6.8 16.5 3 12 3Z" fill="#8abd3f"/>
+            <path d="M12 6V19M12 11L16 8M12 14L8.5 11" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+            <circle cx="18.5" cy="5.5" r="2.5" fill="#34a6cc"/>
+          </svg>
+        </div>
+        <div class="leading-tight min-w-0">
+          <h1 class="text-sm sm:text-[15px] font-extrabold tracking-tight flex flex-wrap items-baseline gap-1">
+            <span class="font-brand" style="color: #34a6cc;">Clean Sri Lanka</span>
+            <span id="brand-sub-header" class="font-sinhala font-extrabold" style="color: #8abd3f;">හරිත මාවත</span>
+          </h1>
+          <p class="text-[11px] text-gray-400 dark:text-zinc-400 font-medium flex items-center gap-1.5 truncate">
+            <span id="app-sub-header" class="truncate">ජාතික හරිත ආරක්ෂක යෙදුම</span>
+            <span>•</span>
+            <button type="button" onclick="event.stopPropagation(); openLanguageFromHeader()" id="header-lang-pill" class="text-[#34a6cc] font-semibold shrink-0 hover:underline cursor-pointer">සිංහල</button>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Green Points Badge -->
+        <div class="px-2.5 py-1 rounded-full bg-[#8abd3f]/15 border border-[#8abd3f]/40 flex items-center gap-1 transition-transform duration-300">
+          <span class="text-xs">🌱</span>
+          <span id="header-points-val" class="text-xs font-extrabold text-[#5f8922] dark:text-[#a3d955]">120</span>
+          <span class="text-[10px] font-bold text-[#6e9c2b] dark:text-[#8abd3f]">pts</span>
+        </div>
+        <!-- Dark/Light Theme Toggle -->
+        <button onclick="toggleDarkMode()" title="Toggle Light / Dark Mode" class="w-8 h-8 rounded-full bg-[#F9F9F9] dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 flex items-center justify-center text-xs hover:scale-105 transition-transform cursor-pointer">
+          <span id="theme-toggle-icon">🌙</span>
+        </button>
+        <!-- Logout / Exit to test Returning User Auto-Language -->
+        <button id="header-logout-btn" onclick="logoutToWelcome()" title="පිටවන්න" class="hidden w-8 h-8 rounded-full bg-rose-50 dark:bg-zinc-800 border border-rose-200 dark:border-zinc-700 text-rose-600 flex items-center justify-center text-xs hover:scale-105 transition-transform cursor-pointer">
+          ↪
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main class="flex-1 overflow-y-auto no-scrollbar relative">
+
+      <!-- =========================================================
+           SCREEN 1: WELCOME, PERSISTENT LANGUAGE & LOGIN / SIGN IN
+           ========================================================= -->
+      <section id="screen-language" class="p-5 flex flex-col justify-between min-h-[680px]">
+        <div class="mt-3 text-center">
+          <!-- Official Hero Badge -->
+          <div class="mx-auto w-24 h-24 rounded-3xl bg-white dark:bg-zinc-800 shadow-md border border-gray-100 dark:border-zinc-700 flex items-center justify-center relative mb-5">
+            <div class="absolute inset-0 rounded-3xl bg-gradient-to-tr from-[#34a6cc]/10 to-[#8abd3f]/20"></div>
+            <svg class="w-14 h-14 relative z-10" viewBox="0 0 64 64" fill="none">
+              <circle cx="32" cy="32" r="28" stroke="#34a6cc" stroke-width="2.5" stroke-dasharray="6 4"/>
+              <path d="M32 10C20 10 13 20 13 31C13 41.5 20.8 49 30 50.7V56H34V50.7C43.2 49 51 41.5 51 31C51 20 44 10 32 10Z" fill="#8abd3f"/>
+              <path d="M32 18V49M32 30L42 23M32 37L22 29" stroke="white" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="47" cy="15" r="5" fill="#34a6cc"/>
+            </svg>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-xs font-semibold text-gray-500 dark:text-gray-300 mb-3 shadow-sm">
+            <span>🇱🇰</span>
+            <span id="hero-badge-text">නිල පුරවැසි ගස් රැකවරණ වැඩසටහන</span>
+          </div>
+
+          <h2 class="text-2xl font-extrabold tracking-tight leading-snug">
+            <span class="font-brand block" style="color: #34a6cc;">Clean Sri Lanka</span>
+            <span id="brand-sub-hero" class="font-sinhala text-[26px] block mt-0.5" style="color: #8abd3f;">හරිත මාවත</span>
+          </h2>
+
+          <p id="lang-welcome-sub" class="text-xs text-gray-500 dark:text-gray-400 mt-2.5 max-w-[290px] mx-auto leading-relaxed">
+            ශ්‍රී ලංකාවේ හරිත අනාගතය සුරකින ඩිජිටල් මාවතට සාදරයෙන් පිළිගනිමු.
+          </p>
+        </div>
+
+        <!-- Language Selection / Returning User Auto-Saved Language Display -->
+        <div class="my-6">
+          <!-- Shown automatically on subsequent logins after user has already chosen a language once -->
+          <div id="saved-lang-banner" class="hidden p-4 rounded-2xl bg-white dark:bg-zinc-800 border-2 border-[#8abd3f]/50 shadow-sm flex items-center justify-between gap-3 mb-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-9 h-9 rounded-xl bg-[#8abd3f]/15 text-[#5a8220] dark:text-[#a2dc4d] flex items-center justify-center text-base shrink-0">🌐</span>
+              <div class="min-w-0">
+                <p id="saved-lang-prefix" class="text-[11px] text-gray-400 font-semibold">වත්මන් භාෂාව:</p>
+                <p id="saved-lang-name" class="text-sm font-extrabold text-gray-900 dark:text-white truncate">සිංහල</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="toggleLanguagePicker()"
+              class="px-3 py-2 rounded-xl bg-[#34a6cc]/10 hover:bg-[#34a6cc]/20 text-[#34a6cc] text-xs font-bold transition-colors shrink-0 cursor-pointer"
+            >
+              <span id="change-lang-btn-text">භාෂාව වෙනස් කරන්න</span>
+            </button>
+          </div>
+
+          <!-- Language Picker Cards (Shown on 1st visit or when 'Change Language' is clicked) -->
+          <div id="lang-cards-wrapper">
+            <p id="lang-select-prompt" class="text-xs font-bold uppercase tracking-wider text-gray-400 dark:text-zinc-400 mb-3 text-center">
+              ඔබගේ භාෂාව තෝරන්න
+            </p>
+
+            <div class="space-y-3">
+              <!-- Sinhala -->
+              <button type="button" id="lang-card-si" onclick="selectLanguage('si')" class="w-full p-4 rounded-2xl border-2 border-[#8abd3f] bg-[#8abd3f]/10 flex items-center justify-between transition-all cursor-pointer">
+                <div class="flex items-center gap-3.5 text-left">
+                  <div class="w-11 h-11 rounded-xl bg-[#8abd3f]/20 text-[#5a8220] dark:text-[#a2dc4d] font-extrabold text-base flex items-center justify-center">
+                    සිං
+                  </div>
+                  <div>
+                    <p class="text-base font-bold text-gray-900 dark:text-white font-sinhala">සිංහල</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">මව් භාෂාවෙන් භාවිතා කරන්න</p>
+                  </div>
+                </div>
+                <div id="lang-check-si" class="w-6 h-6 rounded-full bg-[#8abd3f] text-white flex items-center justify-center text-xs font-bold">✓</div>
+              </button>
+
+              <!-- Tamil -->
+              <button type="button" id="lang-card-ta" onclick="selectLanguage('ta')" class="w-full p-4 rounded-2xl border border-gray-200 bg-white flex items-center justify-between transition-all cursor-pointer">
+                <div class="flex items-center gap-3.5 text-left">
+                  <div class="w-11 h-11 rounded-xl bg-[#34a6cc]/15 text-[#34a6cc] font-extrabold text-base flex items-center justify-center">
+                    த
+                  </div>
+                  <div>
+                    <p class="text-base font-bold text-gray-900 dark:text-white">தமிழ்</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">தமிழ் மொழியில் தொடரவும்</p>
+                  </div>
+                </div>
+                <div id="lang-check-ta" class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center text-xs"></div>
+              </button>
+
+              <!-- English -->
+              <button type="button" id="lang-card-en" onclick="selectLanguage('en')" class="w-full p-4 rounded-2xl border border-gray-200 bg-white flex items-center justify-between transition-all cursor-pointer">
+                <div class="flex items-center gap-3.5 text-left">
+                  <div class="w-11 h-11 rounded-xl bg-gray-100 dark:bg-zinc-700 text-gray-700 dark:text-gray-200 font-extrabold text-sm flex items-center justify-center">
+                    EN
+                  </div>
+                  <div>
+                    <p class="text-base font-bold text-gray-900 dark:text-white">English</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400">Continue in English interface</p>
+                  </div>
+                </div>
+                <div id="lang-check-en" class="w-6 h-6 rounded-full border-2 border-gray-300 flex items-center justify-center text-xs"></div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Login & Sign In (Register) Dual Buttons -->
+        <div class="pb-2 grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            onclick="navigateTo('login')"
+            class="py-3.5 px-3 rounded-2xl font-bold text-xs sm:text-sm text-[#34a6cc] bg-white dark:bg-zinc-800 border-2 border-[#34a6cc] hover:bg-[#34a6cc]/10 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+          >
+            <span id="welcome-login-btn-text">පිවිසෙන්න (Login)</span>
+          </button>
+
+          <button
+            type="button"
+            onclick="navigateTo('profile')"
+            class="py-3.5 px-3 rounded-2xl font-bold text-xs sm:text-sm text-white bg-gradient-to-r from-[#34a6cc] to-[#8abd3f] shadow-lg shadow-[#34a6cc]/25 hover:opacity-95 active:scale-[0.99] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <span id="welcome-signup-btn-text">ලියාපදිංචි වන්න (Sign In)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 1B: LOGIN SCREEN (Email/Phone + Password)
+           ========================================================= -->
+      <section id="screen-login" class="hidden p-5 flex flex-col justify-between min-h-[640px]">
+        <div>
+          <button id="login-back-btn" type="button" onclick="navigateTo('language')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-200 mb-4 cursor-pointer">
+            ← ආපසු
+          </button>
+
+          <span id="login-tag" class="block text-xs font-bold uppercase tracking-wider text-[#34a6cc]">පරිශීලක පිවිසුම</span>
+          <h2 id="login-title" class="text-xl font-extrabold text-gray-900 dark:text-white mt-0.5">ගිණුමට පිවිසෙන්න</h2>
+          <p id="login-desc" class="text-xs text-gray-500 dark:text-gray-400 mt-1.5 mb-5">
+            ඔබගේ විද්‍යුත් තැපෑල හෝ දුරකථන අංකය සහ මුරපදය ඇතුළත් කර පිවිසෙන්න.
+          </p>
+
+          <form onsubmit="submitLogin(event)" class="space-y-4">
+            <div class="bg-white dark:bg-zinc-800 p-4 rounded-2xl border border-gray-100 dark:border-zinc-700 shadow-sm">
+              <label id="label-login-id" class="block text-xs font-bold text-gray-700 dark:text-gray-200">විද්‍යුත් තැපෑල හෝ දුරකථන අංකය *</label>
+              <input
+                id="input-login-id"
+                type="text"
+                required
+                value="githara.w@cleansrilanka.lk"
+                placeholder="name@mail.com හෝ 07X XXX XXXX"
+                class="mt-1.5 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#34a6cc]"
+              />
+            </div>
+
+            <div class="bg-white dark:bg-zinc-800 p-4 rounded-2xl border border-gray-100 dark:border-zinc-700 shadow-sm">
+              <label id="label-login-pw" class="block text-xs font-bold text-gray-700 dark:text-gray-200">මුරපදය *</label>
+              <input
+                id="input-login-pw"
+                type="password"
+                required
+                value="haritha2026"
+                placeholder="ඔබගේ මුරපදය ඇතුළත් කරන්න"
+                class="mt-1.5 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#34a6cc]"
+              />
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-2xl font-bold text-white bg-gradient-to-r from-[#34a6cc] to-[#8abd3f] shadow-lg shadow-[#34a6cc]/25 hover:opacity-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span id="login-submit-text">පිවිසෙන්න</span>
+              <span>→</span>
+            </button>
+          </form>
+        </div>
+
+        <div class="text-center pt-6">
+          <button id="login-to-signup-link" type="button" onclick="navigateTo('profile')" class="text-xs font-bold text-[#34a6cc] hover:underline cursor-pointer">
+            ගිණුමක් නොමැතිද? ලියාපදිංචි වන්න
+          </button>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 2: PROFILE CREATION & OPTIONAL TREE CARETAKER SETUP
+           ========================================================= -->
+      <section id="screen-profile" class="hidden p-5 pb-8">
+        <div class="flex items-center justify-between mb-2">
+          <button id="reg-back-btn" type="button" onclick="navigateTo('language')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-200 cursor-pointer">
+            ← ආපසු
+          </button>
+          <button id="reg-autofill-btn" type="button" onclick="fillDemoProfile()" class="px-3 py-1.5 rounded-xl bg-[#34a6cc]/10 text-[#34a6cc] text-xs font-bold hover:bg-[#34a6cc]/20 transition-colors cursor-pointer">
+            ✨ නිදසුන් දත්ත
+          </button>
+        </div>
+
+        <div class="mb-3">
+          <span id="reg-step-tag" class="text-xs font-bold uppercase tracking-wider text-[#34a6cc]">නව ගිණුමක් සෑදීම</span>
+          <h2 id="reg-title" class="text-lg font-extrabold text-gray-900 dark:text-white">පැතිකඩ ලියාපදිංචිය</h2>
+        </div>
+
+        <p id="prof-helper-banner" class="text-xs text-gray-500 dark:text-gray-400 mb-4 bg-white dark:bg-zinc-800 p-3 rounded-xl border border-gray-100 dark:border-zinc-700">
+          ඕනෑම අයෙකුට මූලික තොරතුරු පුරවා ලියාපදිංචි විය හැක. ගසක් රැකබලා ගැනීමට පහත කොටස විවෘත කරන්න.
+        </p>
+
+        <form onsubmit="submitRegistration(event)" class="space-y-3.5">
+          <!-- 1. Full Name -->
+          <div class="bg-white dark:bg-zinc-800 p-3.5 rounded-2xl border border-gray-100 dark:border-zinc-700 shadow-sm">
+            <label id="label-name" class="block text-xs font-bold text-gray-700 dark:text-gray-200">සම්පූර්ණ නම *</label>
+            <input id="input-name" type="text" required value="Githara Wijesinghe" placeholder="උදා: ගිතාරා විජේසිංහ" class="mt-1 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#34a6cc]" />
+            <p id="help-name" class="text-xs text-gray-400 mt-1">ඔබගේ සම්පූර්ණ නම ඇතුළත් කරන්න</p>
+          </div>
+
+          <!-- 2. Email Address -->
+          <div class="bg-white dark:bg-zinc-800 p-3.5 rounded-2xl border border-gray-100 dark:border-zinc-700 shadow-sm">
+            <label id="label-email" class="block text-xs font-bold text-gray-700 dark:text-gray-200">විද්‍යුත් තැපැල් ලිපිනය *</label>
+            <input id="input-email" type="email" required value="githara.w@cleansrilanka.lk" placeholder="උදා: name@mail.com" class="mt-1 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#34a6cc]" />
+            <p id="help-email" class="text-xs text-gray-400 mt-1">විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න</p>
+          </div>
+
+          <!-- 3. Phone Number -->
+          <div class="bg-white dark:bg-zinc-800 p-3.5 rounded-2xl border border-gray-100 dark:border-zinc-700 shadow-sm">
+            <label id="label-phone" class="block text-xs font-bold text-gray-700 dark:text-gray-200">දුරකථන අංකය *</label>
+            <input id="input-phone" type="tel" required value="077 458 9210" placeholder="07X XXX XXXX" class="mt-1 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#34a6cc]" />
+            <p id="help-phone" class="text-xs text-gray-400 mt-1">ජංගම දුරකථන අංකය ඇතුළත් කරන්න</p>
+          </div>
+
+          <!-- 4. Password -->
+          <div class="bg-white dark:bg-zinc-800 p-3.5 rounded-2xl border border-gray-100 dark:border-zinc-700 shadow-sm">
+            <label id="label-password" class="block text-xs font-bold text-gray-700 dark:text-gray-200">මුරපදය *</label>
+            <input id="input-password" type="password" required minlength="4" value="haritha2026" placeholder="අවම අකුරු 6ක මුරපදයක්" class="mt-1 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#34a6cc]" />
+            <p id="help-password" class="text-xs text-gray-400 mt-1">ආරක්ෂිත මුරපදයක් ඇතුළත් කරන්න</p>
+          </div>
+
+          <!-- 5. Confirm Password -->
+          <div class="bg-white dark:bg-zinc-800 p-3.5 rounded-2xl border border-gray-100 dark:border-zinc-700 shadow-sm">
+            <label id="label-confirm-password" class="block text-xs font-bold text-gray-700 dark:text-gray-200">මුරපදය තහවුරු කරන්න *</label>
+            <input id="input-confirm-password" type="password" required minlength="4" value="haritha2026" placeholder="මුරපදය නැවත ඇතුළත් කරන්න" class="mt-1 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#34a6cc]" />
+            <p id="help-confirm-password" class="text-xs text-gray-400 mt-1">ඉහත මුරපදයම නැවත යොදන්න</p>
+          </div>
+
+          <!-- Expandable Section Toggle: Become a Tree Caretaker -->
+          <div class="pt-1">
+            <button
+              type="button"
+              id="caretaker-toggle-btn"
+              onclick="toggleCaretakerSection()"
+              class="w-full p-4 rounded-2xl border-2 border-dashed border-[#8abd3f]/60 bg-white dark:bg-zinc-800 hover:border-[#8abd3f] flex items-center justify-between gap-3 text-left transition-all cursor-pointer"
+            >
+              <div>
+                <p id="caretaker-toggle-title" class="text-sm font-extrabold text-[#5a8220] dark:text-[#a2dc4d]">
+                  🌱 ගසක් රැකබලා ගන්නෙකු වන්න
+                </p>
+                <p id="caretaker-toggle-sub" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  ගසක් භාරගෙන නඩත්තු කිරීමට අමතර විස්තර එක් කිරීමට ක්ලික් කරන්න
+                </p>
+              </div>
+              <span id="caretaker-chevron" class="w-7 h-7 rounded-full bg-[#8abd3f]/15 text-[#5a8220] dark:text-[#a2dc4d] flex items-center justify-center text-xs font-bold shrink-0">▼</span>
+            </button>
+          </div>
+
+          <!-- Extra Tree Caretaker Fields (Address, District, DS Division, GPS) -->
+          <div id="caretaker-extra-fields" class="hidden space-y-3.5 pt-1">
+            <!-- Residential Address -->
+            <div class="bg-white dark:bg-zinc-800 p-3.5 rounded-2xl border border-[#8abd3f]/40 shadow-sm">
+              <label id="label-address" class="block text-xs font-bold text-gray-700 dark:text-gray-200">පදිංචි ලිපිනය *</label>
+              <input id="input-address" type="text" value="No. 42, Parliament Road, Battaramulla" placeholder="අංකය, වීදිය සහ නගරය" class="mt-1 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#34a6cc]" />
+              <p id="help-address" class="text-xs text-gray-400 mt-1">ඔබගේ පදිංචි ලිපිනය ඇතුළත් කරන්න</p>
+            </div>
+
+            <!-- District & DS Division -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="bg-white dark:bg-zinc-800 p-3.5 rounded-2xl border border-[#8abd3f]/40 shadow-sm">
+                <label id="label-district" class="block text-xs font-bold text-gray-700 dark:text-gray-200">දිස්ත්‍රික්කය *</label>
+                <select id="input-district" class="mt-1 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#34a6cc]"></select>
+                <p id="help-district" class="text-xs text-gray-400 mt-1">ඔබගේ දිස්ත්‍රික්කය තෝරන්න</p>
+              </div>
+
+              <div class="bg-white dark:bg-zinc-800 p-3.5 rounded-2xl border border-[#8abd3f]/40 shadow-sm">
+                <label id="label-ds" class="block text-xs font-bold text-gray-700 dark:text-gray-200">ප්‍රාදේශීය ලේකම් කොට්ඨාසය *</label>
+                <select id="input-ds" class="mt-1 w-full text-sm font-medium bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl px-3 py-2.5 focus:outline-none focus:border-[#34a6cc]"></select>
+                <p id="help-ds" class="text-xs text-gray-400 mt-1">ප්‍රාදේශීය ලේකම් කොට්ඨාසය තෝරන්න</p>
+              </div>
+            </div>
+
+            <!-- GPS Permission Gate Card -->
+            <div id="gps-status-card" class="p-4 rounded-2xl border-2 border-amber-300 bg-amber-50/90 transition-all">
+              <div class="flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p id="gps-card-heading" class="text-xs font-extrabold text-gray-900 dark:text-white">
+                    🛰️ ඉදිරියට යාමට GPS සක්‍රීය කරන්න
+                  </p>
+                  <p id="gps-helper-text" class="text-xs text-gray-600 dark:text-gray-300 mt-0.5">
+                    ගස් රැකබලා ගන්නෙකු ලෙස ලියාපදිංචි වීමට GPS අවශ්‍ය වේ
+                  </p>
+                </div>
+                <button type="button" id="enable-gps-btn" onclick="openGpsModal()" class="shrink-0">
+                  📍 GPS ඔන් කරන්න
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Register Button -->
+          <button type="submit" id="register-submit-btn" class="w-full py-3.5 rounded-2xl font-bold">
+            <span id="reg-submit-text">ලියාපදිංචිය සම්පූර්ණ කරන්න</span>
+            <span>→</span>
+          </button>
+        </form>
+
+        <div class="text-center mt-4">
+          <button id="reg-to-login-link" type="button" onclick="navigateTo('login')" class="text-xs font-bold text-[#34a6cc] hover:underline cursor-pointer">
+            දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න
+          </button>
+        </div>
+
+        <!-- GPS Permission Popup Modal -->
+        <div id="gps-permission-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-5">
+          <div class="bg-white dark:bg-zinc-900 w-full max-w-[340px] rounded-3xl p-5 shadow-2xl border border-gray-100 dark:border-zinc-800 text-center">
+            <div class="mx-auto w-16 h-16 rounded-full bg-[#34a6cc]/15 flex items-center justify-center relative mb-4">
+              <div class="absolute inset-0 rounded-full bg-[#34a6cc]/30 radar-ring"></div>
+              <span class="text-2xl relative z-10">📍</span>
+            </div>
+            <h3 id="gps-modal-title" class="text-base font-extrabold text-gray-900 dark:text-white">GPS සක්‍රීය කරන්න</h3>
+            <p class="text-xs font-bold mt-1">
+              <span style="color:#34a6cc">Clean Sri Lanka</span>
+              <span id="brand-sub-gps-modal" style="color:#8abd3f">හරිත මාවත</span>
+            </p>
+            <p id="gps-modal-desc" class="text-xs text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">
+              ගස් නඩත්තු කිරීමේදී ඔබ ගසට මීටර් 5–10ක් ඇතුළත සිටින බව තහවුරු කිරීමට GPS භාවිතා කෙරේ.
+            </p>
+            <div class="mt-5 space-y-2">
+              <button type="button" id="modal-allow-gps-btn" onclick="grantGpsPermission()" class="w-full py-3 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#34a6cc] to-[#8abd3f] shadow-md hover:opacity-95 cursor-pointer">
+                GPS අවසර ලබා දෙන්න
+              </button>
+              <button type="button" id="modal-cancel-gps-btn" onclick="closeGpsModal()" class="w-full py-2.5 rounded-xl text-xs font-semibold text-gray-500 hover:bg-gray-100 dark:hover:bg-zinc-800 cursor-pointer">
+                පසුව කරන්න
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 3: MAIN MAP DASHBOARD & PROXIMITY UI
+           ========================================================= -->
+      <section id="screen-map" class="hidden pb-20">
+        <!-- Interactive Proximity Simulator Control Bar -->
+        <div class="bg-white dark:bg-zinc-900 px-4 py-3 border-b border-gray-100 dark:border-zinc-800">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="min-w-0">
+              <p id="gps-sim-title" class="text-xs font-extrabold text-gray-800 dark:text-gray-100 truncate">
+                🛰️ GPS දුර පරීක්ෂකය
+              </p>
+              <p id="gps-sim-sub" class="text-xs text-gray-400 truncate">සක්‍රීය කිරීමට මීටර් 5–10ක් ඇතුළතට ගෙන එන්න</p>
+            </div>
+            <button id="quick-walk-btn" onclick="toggleQuickProximity()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#8abd3f] text-white shrink-0">
+              🏃 ළඟට යන්න (6m)
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-bold text-emerald-600">2m</span>
+            <input
+              id="proximity-slider"
+              type="range"
+              min="2"
+              max="60"
+              value="45"
+              oninput="setProximityDistance(this.value)"
+              class="w-full accent-[#8abd3f] cursor-pointer h-2 bg-gray-200 dark:bg-zinc-700 rounded-lg"
+            />
+            <span class="text-xs font-bold text-amber-600">60m</span>
+          </div>
+        </div>
+
+        <!-- Google Maps Style Interactive Canvas -->
+        <div class="relative h-[335px] w-full map-pattern overflow-hidden border-b border-gray-200 dark:border-zinc-800">
+          <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 400 340" preserveAspectRatio="none">
+            <path d="M250,0 C280,65 320,90 400,115 L400,0 Z" fill="#bfe6f5" opacity="0.75"/>
+            <path d="M0,250 C90,235 160,275 230,340 L0,340 Z" fill="#d6edd8" opacity="0.65"/>
+            <ellipse cx="215" cy="155" rx="95" ry="68" fill="#d9f0d0" opacity="0.8"/>
+            <path d="M-10,210 Q150,185 410,95" stroke="#ffffff" stroke-width="14" fill="none"/>
+            <path d="M-10,210 Q150,185 410,95" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 6" fill="none"/>
+            <path d="M125,-10 Q165,175 195,350" stroke="#ffffff" stroke-width="11" fill="none"/>
+            <text x="275" y="42" fill="#2980a0" font-size="10" font-weight="700">Diyatha Lake</text>
+            <text x="165" y="135" fill="#4f7928" font-size="10" font-weight="700">Haritha Park Zone A</text>
+            <text x="24" y="196" fill="#64748b" font-size="9" font-weight="600">Parliament Rd</text>
+          </svg>
+
+          <!-- Top Map Floating Status Banner -->
+          <div class="absolute top-3 inset-x-3 z-30 space-y-2">
+            <div id="map-proximity-banner"></div>
+            <div class="flex justify-between items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-white/90 dark:bg-zinc-900/90 text-gray-700 dark:text-gray-200 shadow-sm backdrop-blur-xs truncate">
+                👤 <span id="hud-guardian-name">Githara Wijesinghe</span>
+              </span>
+              <span id="map-distance-badge" class="shrink-0">45m</span>
+            </div>
+          </div>
+
+          <!-- User Live Blue GPS Dot -->
+          <div id="map-user-marker" style="left: 22%; top: 82%;" class="absolute -translate-x-1/2 -translate-y-1/2 z-20 transition-all duration-500">
+            <div class="relative flex items-center justify-center">
+              <div class="absolute w-10 h-10 rounded-full bg-[#34a6cc]/35 radar-ring"></div>
+              <div class="w-4 h-4 rounded-full bg-[#34a6cc] border-2 border-white shadow-md"></div>
+            </div>
+            <span id="map-you-label" class="block text-[10px] font-bold bg-[#34a6cc] text-white px-1.5 py-0.5 rounded mt-0.5 shadow text-center">ඔබ</span>
+          </div>
+
+          <!-- Dynamic Assigned Tree Markers -->
+          <div id="map-tree-markers"></div>
+        </div>
+
+        <!-- Assigned Trees List (Localized dynamically) -->
+        <div class="p-4">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h3 id="assigned-trees-title" class="text-sm font-extrabold text-gray-800 dark:text-white">මට අනුයුක්ත ගස් (3)</h3>
+            <span id="assigned-trees-hint" class="text-xs text-gray-400 truncate">නඩත්තු කිරීමට ටැප් කරන්න</span>
+          </div>
+          <div id="assigned-tree-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 4: TREE MAINTENANCE & CREATIVE ANIMATIONS
+           ========================================================= -->
+      <section id="screen-maintain" class="hidden p-4 pb-24">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <button id="maint-back-btn" onclick="navigateTo('map')" class="px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-800 border border-gray-200 dark:border-zinc-700 text-xs font-bold text-gray-700 dark:text-gray-200 hover:border-[#34a6cc] cursor-pointer">
+            ← සිතියම
+          </button>
+          <span id="tree-stage-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-[#8abd3f]/15 text-[#58811c] dark:text-[#a7e159]">
+            අදියර 2 • වැඩෙන පැළය 🌿
+          </span>
+        </div>
+
+        <div class="mb-3">
+          <h2 id="maint-tree-name" class="text-lg font-extrabold text-gray-900 dark:text-white">කුඹුක් ගස</h2>
+          <p id="maint-tree-meta" class="text-xs text-gray-500 dark:text-gray-400">T-101 • Terminalia arjuna</p>
+        </div>
+
+        <!-- Interactive Digital Tree Avatar Stage -->
+        <div class="relative h-[245px] rounded-3xl bg-gradient-to-b from-sky-50 via-emerald-50/40 to-[#e6f3dc] dark:from-zinc-900 dark:via-emerald-950/20 dark:to-zinc-800 border border-[#8abd3f]/30 shadow-inner flex flex-col items-center justify-end overflow-hidden p-4">
+          <div id="tree-fx-overlay" class="absolute inset-0 pointer-events-none z-20"></div>
+
+          <div id="maint-gps-pill" class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/80 dark:bg-zinc-800/80 text-xs font-semibold text-emerald-700 dark:text-emerald-300 backdrop-blur-xs">
+            📍 GPS සක්‍රීයයි (6m)
+          </div>
+
+          <svg id="tree-avatar-svg" class="w-56 h-52 relative z-10 transition-transform duration-300" viewBox="0 0 240 210" fill="none">
+            <g id="svg-guardian-shield" class="hidden">
+              <path d="M120 14 C172 26 196 66 192 124 C189 164 156 188 120 198 C84 188 51 164 48 124 C44 66 68 26 120 14 Z"
+                    fill="url(#shieldGrad)" stroke="#34a6cc" stroke-width="2.5" stroke-dasharray="6 3"/>
+            </g>
+
+            <ellipse cx="120" cy="186" rx="68" ry="14" fill="#8d6e63"/>
+            <ellipse cx="120" cy="184" rx="55" ry="9" fill="#6d4c41"/>
+
+            <path d="M114 184 L116 115 L124 115 L126 184 Z" fill="#6d4c41"/>
+            <path d="M120 140 L98 118 M120 132 L142 112" stroke="#6d4c41" stroke-width="5" stroke-linecap="round"/>
+
+            <g id="svg-tree-canopy" class="transition-transform duration-500">
+              <circle class="canopy-leaf transition-colors duration-500" cx="94" cy="108" r="26" fill="#7cb332"/>
+              <circle class="canopy-leaf transition-colors duration-500" cx="146" cy="108" r="26" fill="#7cb332"/>
+              <circle class="canopy-leaf transition-colors duration-500" cx="120" cy="78" r="34" fill="#8abd3f"/>
+              <circle class="canopy-leaf transition-colors duration-500" cx="105" cy="95" r="24" fill="#9ccc49"/>
+              <circle class="canopy-leaf transition-colors duration-500" cx="136" cy="94" r="22" fill="#8abd3f"/>
+              <circle cx="110" cy="68" r="4" fill="#d9f99d" opacity="0.8"/>
+              <circle cx="135" cy="82" r="3" fill="#d9f99d" opacity="0.7"/>
+            </g>
+
+            <g id="svg-wood-fence" class="hidden">
+              <rect x="64" y="156" width="8" height="30" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
+              <rect x="86" y="156" width="8" height="30" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
+              <rect x="108" y="156" width="8" height="30" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
+              <rect x="130" y="156" width="8" height="30" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
+              <rect x="152" y="156" width="8" height="30" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
+              <rect x="170" y="156" width="8" height="30" rx="2" fill="#b45309" stroke="#78350f" stroke-width="1.2"/>
+              <rect x="60" y="163" width="122" height="5" rx="2" fill="#d97706"/>
+              <rect x="60" y="175" width="122" height="5" rx="2" fill="#d97706"/>
+            </g>
+
+            <defs>
+              <linearGradient id="shieldGrad" x1="120" y1="14" x2="120" y2="198" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#34a6cc" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#8abd3f" stop-opacity="0.18"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- Tree Health Metrics: Strictly Aligned on ONE Single Horizontal Line -->
+        <div class="mt-3 grid grid-cols-3 gap-2 items-stretch">
+          <!-- Moisture -->
+          <div class="p-2.5 rounded-2xl bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-700 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1 text-[11px] whitespace-nowrap">
+              <span class="text-gray-600 dark:text-gray-300 font-semibold truncate">💧 <span id="lbl-moisture">තෙතමනය</span></span>
+              <span id="val-water" class="font-bold text-[#34a6cc] shrink-0">65%</span>
+            </div>
+            <div class="mt-2 h-1.5 rounded-full bg-gray-100 dark:bg-zinc-700 overflow-hidden">
+              <div id="bar-water" class="h-full bg-[#34a6cc] transition-all duration-500" style="width: 65%"></div>
+            </div>
+          </div>
+
+          <!-- Nutrients -->
+          <div class="p-2.5 rounded-2xl bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-700 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1 text-[11px] whitespace-nowrap">
+              <span class="text-gray-600 dark:text-gray-300 font-semibold truncate">🌱 <span id="lbl-nutrients">පෝෂණය</span></span>
+              <span id="val-fert" class="font-bold text-[#8abd3f] shrink-0">50%</span>
+            </div>
+            <div class="mt-2 h-1.5 rounded-full bg-gray-100 dark:bg-zinc-700 overflow-hidden">
+              <div id="bar-fert" class="h-full bg-[#8abd3f] transition-all duration-500" style="width: 50%"></div>
+            </div>
+          </div>
+
+          <!-- Guard -->
+          <div class="p-2.5 rounded-2xl bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-700 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-1 text-[11px] whitespace-nowrap">
+              <span class="text-gray-600 dark:text-gray-300 font-semibold truncate">🛡️ <span id="lbl-guard">ආරක්ෂාව</span></span>
+              <span id="val-fence" class="font-semibold text-amber-600 shrink-0">0%</span>
+            </div>
+            <div class="mt-2 h-1.5 rounded-full bg-gray-100 dark:bg-zinc-700 overflow-hidden" title="Guard Status">
+              <div id="bar-guard" class="h-full bg-amber-400 transition-all duration-500" style="width: 20%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simple One-Tap Maintenance Buttons -->
+        <div class="mt-4">
+          <p id="onetap-heading" class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">
+            සරල නඩත්තු බොත්තම් (තනි ටැප් කිරීමකින්)
+          </p>
+          <div class="grid grid-cols-3 gap-2.5">
+            <!-- Watering -->
+            <button
+              type="button"
+              onclick="triggerWatering()"
+              class="p-3.5 rounded-2xl bg-white dark:bg-zinc-800 border-2 border-[#34a6cc]/30 hover:border-[#34a6cc] active:scale-95 transition-all flex flex-col items-center text-center shadow-sm cursor-pointer"
+            >
+              <div class="w-12 h-12 rounded-2xl bg-[#34a6cc]/15 flex items-center justify-center text-2xl mb-2">
+                💧
+              </div>
+              <span id="title-water" class="text-xs font-extrabold text-gray-900 dark:text-white">ජලය</span>
+              <span id="sub-water" class="text-xs text-[#34a6cc] font-medium mt-0.5">වතුර දැමීම</span>
+              <span class="mt-1.5 px-2 py-0.5 rounded-full bg-[#34a6cc]/10 text-[#34a6cc] text-[10px] font-bold">+10 pts</span>
+            </button>
+
+            <!-- Fertilizing -->
+            <button
+              type="button"
+              onclick="triggerFertilizing()"
+              class="p-3.5 rounded-2xl bg-white dark:bg-zinc-800 border-2 border-[#8abd3f]/35 hover:border-[#8abd3f] active:scale-95 transition-all flex flex-col items-center text-center shadow-sm cursor-pointer"
+            >
+              <div class="w-12 h-12 rounded-2xl bg-[#8abd3f]/15 flex items-center justify-center text-2xl mb-2">
+                🌱
+              </div>
+              <span id="title-fert" class="text-xs font-extrabold text-gray-900 dark:text-white">පොහොර</span>
+              <span id="sub-fert" class="text-xs text-[#689427] dark:text-[#9fd44f] font-medium mt-0.5">පොහොර දැමීම</span>
+              <span class="mt-1.5 px-2 py-0.5 rounded-full bg-[#8abd3f]/15 text-[#5b8320] dark:text-[#a8df58] text-[10px] font-bold">+15 pts</span>
+            </button>
+
+            <!-- Fencing -->
+            <button
+              type="button"
+              onclick="triggerFencing()"
+              class="p-3.5 rounded-2xl bg-white dark:bg-zinc-800 border-2 border-emerald-500/30 hover:border-emerald-500 active:scale-95 transition-all flex flex-col items-center text-center shadow-sm cursor-pointer"
+            >
+              <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 flex items-center justify-center text-2xl mb-2">
+                🛡️
+              </div>
+              <span id="title-fence" class="text-xs font-extrabold text-gray-900 dark:text-white">ආරක්ෂක වැට</span>
+              <span id="sub-fence" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">වැටක් ගැසීම</span>
+              <span class="mt-1.5 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold">+20 pts</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Camera Photo Verification Upload -->
+        <div class="mt-4 p-4 rounded-2xl bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-700 shadow-sm">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <h4 id="photo-proof-title" class="text-xs font-extrabold text-gray-800 dark:text-white">📸 නඩත්තු ඡායාරූප තහවුරු කිරීම</h4>
+              <p id="maint-photo-status" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                අමතර ලකුණු +15ක් සඳහා ඡායාරූපයක් එක් කරන්න
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                id="photo-snap-btn"
+                onclick="triggerQuickCameraSnap()"
+                class="px-3 py-2 rounded-xl bg-[#34a6cc] text-white text-xs font-bold shadow-sm hover:opacity-95 cursor-pointer"
+              >
+                📷 ඡායාරූප
+              </button>
+              <label class="px-3 py-2 rounded-xl bg-gray-100 dark:bg-zinc-700 text-gray-700 dark:text-gray-200 text-xs font-bold cursor-pointer hover:bg-gray-200">
+                <span id="photo-upload-lbl">උඩුගත කරන්න</span>
+                <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div id="maint-photo-preview" class="hidden mt-3 rounded-xl overflow-hidden border border-[#8abd3f]/40 bg-[#8abd3f]/10 p-2.5">
+            <img id="maint-uploaded-img" alt="Uploaded tree verification" class="hidden w-full h-32 object-cover rounded-lg mb-2" />
+            <div id="maint-simulated-snap" class="flex items-center justify-between text-xs text-emerald-800 dark:text-emerald-300 font-semibold">
+              <span>✅ Geo-Tagged Tree Care Photo • 6.9061°N, 79.9196°E</span>
+              <span class="font-bold">+15 pts</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 5: PUBLIC MAP VIEW & COMMUNITY REVIEWS
+           (Title on Top + Single-Line Filter Row Underneath)
+           ========================================================= -->
+      <section id="screen-reviews" class="hidden p-4 pb-24 space-y-4">
+        <!-- Title on Top -->
+        <div>
+          <h2 id="pub-reviews-title" class="text-base font-extrabold text-gray-900 dark:text-white">මහජන ගස් සහ සමාලෝචන</h2>
+          <p id="pub-reviews-sub" class="text-xs text-gray-500 dark:text-gray-400 mt-0.5">ප්‍රජාව විසින් සිටුවා රැකබලා ගන්නා ගස් පරීක්ෂා කරන්න</p>
+
+          <!-- Single-Line Aligned Filter Buttons Underneath Title -->
+          <div class="mt-3 flex items-center gap-2 w-full">
+            <button id="pub-filter-all" onclick="setPublicFilter('all')">සියල්ල</button>
+            <button id="pub-filter-healthy" onclick="setPublicFilter('healthy')">සෞඛ්‍යසම්පන්න</button>
+            <button id="pub-filter-idle" onclick="setPublicFilter('idle')">⚠️ අක්‍රීය</button>
+          </div>
+        </div>
+
+        <!-- Horizontal Tree Selector -->
+        <div id="public-tree-selector" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Selected Tree Guardian Card & Idle Takeover Alert -->
+        <div id="public-tree-detail"></div>
+
+        <!-- Add Public Review Form -->
+        <form onsubmit="submitPublicReview(event)" class="p-4 rounded-2xl bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-700 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="leave-review-title" class="text-xs font-extrabold text-gray-800 dark:text-white">මහජන සමාලෝචනයක් එක් කරන්න</span>
+            <div id="review-star-picker" class="flex items-center gap-0.5 shrink-0"></div>
+          </div>
+          <textarea
+            id="review-comment-input"
+            rows="2"
+            placeholder="මෙම ගසේ වත්මන් තත්ත්වය පිළිබඳව ඔබගේ අදහස ලියන්න..."
+            class="w-full text-xs bg-[#F9F9F9] dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-xl p-2.5 focus:outline-none focus:border-[#34a6cc]"
+          ></textarea>
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" id="review-photo-toggle" onclick="toggleReviewPhotoTag()">
+              📷 ඡායාරූපයක් එක් කරන්න
+            </button>
+            <button id="post-review-btn" type="submit" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-[#34a6cc] to-[#8abd3f] shadow-sm hover:opacity-95 cursor-pointer">
+              පළ කරන්න
+            </button>
+          </div>
+        </form>
+
+        <!-- Community Reviews Feed -->
+        <div>
+          <h4 id="recent-verifications-heading" class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">මෑත කාලීන මහජන සමාලෝචන</h4>
+          <div id="public-reviews-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           SCREEN 6: TIME-LAPSE & SOCIAL SHARE (MEMORIES)
+           ========================================================= -->
+      <section id="screen-timelapse" class="hidden p-4 pb-24 space-y-4">
+        <div>
+          <span id="tl-milestone-tag" class="text-xs font-bold uppercase tracking-wider text-[#8abd3f]">වසර 1ක හරිත සන්ධිස්ථානය</span>
+          <h2 id="tl-title" class="text-lg font-extrabold text-gray-900 dark:text-white">වර්ධන කාල-රාමු වීඩියෝව (Time-Lapse)</h2>
+          <p id="tl-sub" class="text-xs text-gray-500 dark:text-gray-400">පැළයේ සිට විශාල ගසක් දක්වා වර්ධනය වූ තත්පර 10ක මතකාවර්ජනය</p>
+        </div>
+
+        <div class="rounded-3xl bg-gradient-to-b from-[#34a6cc]/20 via-emerald-50 to-[#dcefc7] dark:from-sky-950/50 dark:via-zinc-900 dark:to-emerald-950/40 border border-[#8abd3f]/40 p-4 shadow-md relative overflow-hidden">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2.5 py-1 rounded-full bg-black/60 text-white text-xs font-bold backdrop-blur-xs">
+              🎬 10s Auto Time-Lapse
+            </span>
+            <span class="text-xs font-bold text-[#34a6cc] bg-white/90 dark:bg-zinc-800 px-2.5 py-1 rounded-full">
+              #CleanSriLanka
+            </span>
+          </div>
+
+          <div class="h-52 flex items-end justify-center relative">
+            <svg class="w-56 h-48" viewBox="0 0 240 190" fill="none">
+              <circle cx="195" cy="34" r="16" fill="#fbbf24" opacity="0.85"/>
+              <ellipse cx="120" cy="176" rx="80" ry="12" fill="#6d4c41"/>
+              <g id="timelapse-tree-group" class="transition-transform duration-200">
+                <path d="M114 176 L117 105 L123 105 L126 176 Z" fill="#5d4037"/>
+                <circle cx="92" cy="100" r="28" fill="#7cb332"/>
+                <circle cx="148" cy="100" r="28" fill="#7cb332"/>
+                <circle cx="120" cy="68" r="36" fill="#8abd3f"/>
+                <circle cx="106" cy="88" r="24" fill="#a3e635" opacity="0.55"/>
+              </g>
+            </svg>
+          </div>
+
+          <p id="timelapse-month-label" class="text-center text-xs font-extrabold text-gray-800 dark:text-white mt-1">
+            මාස 12 • වසර 1ක සන්ධිස්ථානය සම්පූර්ණයි! 🎉🌳
+          </p>
+
+          <div class="mt-2.5 h-2 rounded-full bg-white/70 dark:bg-zinc-700 overflow-hidden">
+            <div id="timelapse-bar" class="h-full bg-gradient-to-r from-[#34a6cc] to-[#8abd3f] transition-all duration-200" style="width: 100%"></div>
+          </div>
+
+          <button
+            id="timelapse-play-btn"
+            onclick="startTimelapse()"
+            class="mt-3 w-full py-2.5 rounded-xl bg-white/90 dark:bg-zinc-800 text-xs font-extrabold text-gray-800 dark:text-white shadow-sm hover:bg-white cursor-pointer"
+          >
+            ↻ Replay 10s Time-Lapse
+          </button>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-white dark:bg-zinc-800 border border-gray-100 dark:border-zinc-700 shadow-sm">
+          <h4 id="tl-share-heading" class="text-xs font-extrabold text-gray-800 dark:text-white mb-2.5">සමාජ මාධ්‍ය වෙත බෙදාගන්න</h4>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button onclick="shareToSocial('Facebook')" class="py-3 rounded-xl bg-[#1877F2]/10 text-[#1877F2] font-bold text-xs hover:bg-[#1877F2]/20 transition-colors cursor-pointer">
+              📘 Facebook
+            </button>
+            <button onclick="shareToSocial('Instagram')" class="py-3 rounded-xl bg-pink-500/10 text-pink-600 font-bold text-xs hover:bg-pink-500/20 transition-colors cursor-pointer">
+              📸 Instagram
+            </button>
+            <button onclick="shareToSocial('TikTok')" class="py-3 rounded-xl bg-gray-900 dark:bg-zinc-700 text-white font-bold text-xs hover:opacity-90 transition-opacity cursor-pointer">
+              🎵 TikTok
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Mobile App Tab Bar -->
+    <nav id="bottom-nav" class="hidden sticky bottom-0 z-30 bg-[#FFFFFF] dark:bg-zinc-900 border-t border-gray-100 dark:border-zinc-800 px-2 py-2 grid grid-cols-4 gap-1 shadow-[0_-4px_14px_rgba(0,0,0,0.03)]">
+      <button onclick="navigateTo('map')" data-nav-target="map" class="bottom-tab flex flex-col items-center py-1 text-xs cursor-pointer">
+        <span class="text-lg leading-none mb-1">🗺️</span>
+        <span id="nav-lbl-map">සිතියම</span>
+      </button>
+      <button onclick="navigateTo('maintain')" data-nav-target="maintain" class="bottom-tab flex flex-col items-center py-1 text-xs cursor-pointer">
+        <span class="text-lg leading-none mb-1">🌿</span>
+        <span id="nav-lbl-care">නඩත්තුව</span>
+      </button>
+      <button onclick="navigateTo('reviews')" data-nav-target="reviews" class="bottom-tab flex flex-col items-center py-1 text-xs cursor-pointer">
+        <span class="text-lg leading-none mb-1">💬</span>
+        <span id="nav-lbl-public">මහජන</span>
+      </button>
+      <button onclick="navigateTo('timelapse')" data-nav-target="timelapse" class="bottom-tab flex flex-col items-center py-1 text-xs cursor-pointer">
+        <span class="text-lg leading-none mb-1">🎬</span>
+        <span id="nav-lbl-memories">මතකයන්</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
