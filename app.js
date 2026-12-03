@@ -13,8 +13,8 @@ const I18N = {
     selectLangPrompt: 'ඔබගේ භාෂාව තෝරන්න',
     currentLangLabel: 'වත්මන් භාෂාව:',
     changeLangBtn: 'භාෂාව වෙනස් කරන්න',
-    loginBtn: 'පිවිසෙන්න (Login)',
-    signupBtn: 'ලියාපදිංචි වන්න (Sign In)',
+    loginBtn: 'පිවිසෙන්න',
+    signupBtn: 'ලියාපදිංචි වන්න',
     logoutTitle: 'පිටවන්න',
     // Login Screen
     backBtn: '← ආපසු',
@@ -71,7 +71,7 @@ const I18N = {
     // Map Screen
     gpsSimTitle: '🛰️ GPS දුර පරීක්ෂකය',
     gpsSimSub: 'සක්‍රීය කිරීමට මීටර් 5–10ක් ඇතුළතට ගෙන එන්න',
-    walkCloserBtn: '🏃 ළඟට යන්න (6m)',
+    walkCloserBtn: '🏃 ළඟට යන්න',
     stepBackBtn: '↩ දුරට යන්න (45m)',
     distanceAwayText: 'ආසන්නම ගසට දුර:',
     youLabel: 'ඔබ',
@@ -80,7 +80,7 @@ const I18N = {
     assignedTreesHint: 'නඩත්තු කිරීමට සක්‍රීය ගසක් මත ටැප් කරන්න',
     careActionBadge: 'නඩත්තු →',
     tooFarBadge: 'දුර වැඩියි',
-    moveCloserToast: 'ගස සක්‍රීය කිරීමට ළඟට යන්න! (මීටර් 5–10ක් ඇතුළත)',
+    moveCloserToast: 'ගස සක්‍රීය කිරීමට ළඟට යන්න!',
     proximityActiveMsg: 'ඔබ ගස අසල සිටී! නඩත්තු කිරීමට ගස මත ටැප් කරන්න.',
     proximityInactiveMsg: 'ගසෙන් දුරින් සිටී — සක්‍රීය කිරීමට මීටර් 10ක් ඇතුළතට යන්න.',
     // Tree Care Screen
@@ -112,7 +112,7 @@ const I18N = {
     healthyPill: '🌿 සෞඛ්‍යසම්පන්න',
     idlePill: '⚠️ මාස 2+ අක්‍රීයයි',
     protectedByPrefix: 'ආරක්ෂා කරන්නේ:',
-    idleAlertTitle: '⚠️ අක්‍රීය ගස් නිවේදනය (දින',
+    idleAlertTitle: '⚠️ අක්‍රීය ගස් නිවේදනය',
     idleAlertDesc: 'මාස 2කට වඩා නඩත්තු කර නැත. මෙම ගස භාරගෙන රැකබලා ගන්න!',
     takeoverBtn: '🤝 ගස භාර ගැනීමට ඉල්ලුම් කරන්න',
     takeoverSentBtn: '✓ භාර ගැනීමේ ඉල්ලීම යොමු කෙරිණි',
@@ -124,7 +124,7 @@ const I18N = {
     recentVerificationsHeading: 'මෑත කාලීන මහජන සමාලෝචන',
     // Time-lapse & Nav
     milestoneTag: 'වසර 1ක හරිත සන්ධිස්ථානය',
-    timelapseTitle: 'වර්ධන කාල-රාමු වීඩියෝව (Time-Lapse)',
+    timelapseTitle: 'වර්ධන කාල-රාමු වීඩියෝව',
     timelapseSub: 'පැළයේ සිට විශාල ගසක් දක්වා වර්ධනය වූ තත්පර 10ක මතකාවර්ජනය',
     shareSocialsHeading: 'සමාජ මාධ්‍ය වෙත බෙදාගන්න',
     navMap: 'සිතියම',
@@ -147,8 +147,8 @@ const I18N = {
     selectLangPrompt: 'உங்கள் மொழியைத் தேர்ந்தெடுக்கவும்',
     currentLangLabel: 'தற்போதைய மொழி:',
     changeLangBtn: 'மொழியை மாற்று',
-    loginBtn: 'உள்நுழைய (Login)',
-    signupBtn: 'பதிவு செய்க (Sign In)',
+    loginBtn: 'உள்நுழைய',
+    signupBtn: 'பதிவு செய்க',
     logoutTitle: 'வெளியேறு',
     // Login Screen
     backBtn: '← பின்செல்',
